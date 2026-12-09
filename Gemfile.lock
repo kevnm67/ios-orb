@@ -82,7 +82,7 @@ GEM
     pstore (0.2.1)
     public_suffix (7.0.5)
     rchardet (1.10.2)
-    rexml (3.4.6)
+    rexml (3.4.7)
     sawyer (0.9.3)
       addressable (>= 2.3.5)
       faraday (>= 0.17.3, < 3)
