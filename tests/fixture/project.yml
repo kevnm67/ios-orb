@@ -5,7 +5,7 @@ options:
     deploymentTarget:
         iOS: '26.0'
     defaultConfig: Debug
-    xcodeVersion: '26.6'
+    xcodeVersion: '27.3'
     generateEmptyDirectories: true
     groupSortPosition: top
 

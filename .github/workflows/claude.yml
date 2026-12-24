@@ -9,12 +9,16 @@ on:
         types: [opened, assigned, labeled]
     pull_request_review:
         types: [submitted]
-    pull_request:
-        types: [opened, synchronize]
 
 jobs:
     claude-response:
+        # Write-capable job: owner, members and collaborators mentioning @claude only.
+        if: >-
+            contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'),
+            github.event.comment.author_association || github.event.review.author_association || github.event.issue.author_association)
+            && contains(github.event.comment.body || github.event.review.body || format('{0} {1}', github.event.issue.title, github.event.issue.body), '@claude')
         runs-on: ubuntu-latest
+        timeout-minutes: 20
         permissions:
             contents: write
             pull-requests: write
@@ -31,7 +35,7 @@ jobs:
 
             - name: Run Claude Code Action
               id: claude
-              uses: anthropics/claude-code-action@24dcd50c0568f0fc9e9211213a4fd2d9eb15c4e0 # v1 (c81e3bc fails: "directory mismatch" internal error 2026-08-23 - hold until fixed upstream)
+              uses: anthropics/claude-code-action@bbf0250c9672175517039bce8e01e0ec1dfc7b23 # v1.0.298
               with:
                   anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
           # Customize the trigger phrase (default: @claude)

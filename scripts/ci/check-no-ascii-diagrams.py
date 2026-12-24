@@ -40,7 +40,7 @@ BOX_RE = re.compile("[\u2500-\u257f]")
 OK_RE = re.compile(r"<!--\s*ascii-diagram-ok\b")
 FENCE_RE = re.compile(r"^\s*(`{3,}|~{3,})\s*([\w+-]*)")
 DIAGRAM_LANGS = {"", "text", "txt", "ascii", "plain", "plaintext", "diagram"}
-ARROW_RE = re.compile(r"-+>|<-+|=+>|<=+|[\u2190-\u21ff\u25b6\u25bc\u25b2\u25c0]")
+ARROW_RE = re.compile(r"->|<-|=>|<=|[\u2190-\u21ff\u25b6\u25bc\u25b2\u25c0]")
 VERTICAL_RE = re.compile(r"^\s*[|vV^]\s*$")
 BOX_ASCII_RE = re.compile(r"^\s*\+-{2,}\+?|\+-{2,}\+\s*$|^\s*\|.*\|\s*$")
 TREE_RE = re.compile(r"^\s*([|`]-{2}\s|\|\s{2,}[|`]-{2})")

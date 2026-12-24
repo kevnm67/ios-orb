@@ -66,7 +66,7 @@ and executors for building, testing, and deploying iOS/macOS apps.
 version: 2.1
 
 orbs:
-    ios: kevnm67/ios-orb@3.4.0
+    ios: kevnm67/ios-orb@4.0.0
 
 workflows:
     build-test:
@@ -90,12 +90,12 @@ workflows:
 ### `macos`
 
 Apple Silicon macOS executor with Xcode and Homebrew pre-configured. The
-default image is Xcode 26.6 (Swift 6.3, iOS 26.5 simulators, macOS 26.5);
+default image is Xcode 27.3 (Swift 6.4, iOS 27.3 simulators, macOS 26.6);
 see CircleCI's [supported Xcode versions](https://circleci.com/docs/guides/execution-managed/using-macos/#supported-xcode-versions-silicon).
 
 | Parameter | Type | Default | Description |
 |-----------|------|---------|-------------|
-| `xcode_version` | string | `26.6` | Xcode version (CircleCI image tag, e.g. `26.6`, `26.5`, `27.0` beta) |
+| `xcode_version` | string | `27.3.0` | Xcode version (CircleCI image tag, e.g. `27.3.0`, `26.6`) |
 | `resource_class` | string | `m4pro.medium` | macOS resource class (`m4pro.medium` or `m4pro.large`) |
 
 Sets `HOMEBREW_NO_AUTO_UPDATE=1` and `HOMEBREW_NO_INSTALL_CLEANUP=1`.
@@ -625,18 +625,18 @@ steps:
 ### `assert_xcode_channel`
 
 Fails fast if the given Xcode version looks like a beta/build-string image
-(e.g. `27A5228h`) rather than a stable dotted release (e.g. `26.6`), so CI
+(e.g. `27A5228h`) rather than a stable dotted release (e.g. `27.3.0`), so CI
 does not silently pin to an unstable Xcode channel.
 
 ```yaml
 steps:
     - ios/assert_xcode_channel:
-        xcode_version: "26.6"
+        xcode_version: "27.3.0"
 ```
 
 | Parameter | Type | Default | Description |
 |-----------|------|---------|-------------|
-| `xcode_version` | string | — | Xcode version to validate (e.g. `26.6`) |
+| `xcode_version` | string | — | Xcode version to validate (e.g. `27.3.0`) |
 | `allow_beta` | boolean | `false` | Whether to allow a beta/build-string Xcode version instead of failing |
 
 ### `notarize_macos`
@@ -726,7 +726,7 @@ Generic job: checkout → setup → run your scripts → save artifacts.
 ```yaml
 jobs:
     - ios/run_with_setup:
-        xcode_version: "26.6"
+        xcode_version: "27.3.0"
         scripts:
             - run: bundle exec fastlane build
 ```
@@ -737,7 +737,7 @@ jobs:
 | `checkout` | boolean | `true` | Whether to checkout as a first step |
 | `xcode_project` | string | `""` | Name of your xcodeproj for setting the path to the `Package.resolved` file |
 | `homebrew_no_auto_update` | integer | `1` | Whether to auto update Homebrew. Default is `1` (don't update) |
-| `xcode_version` | string | `26.6` | Xcode version |
+| `xcode_version` | string | `27.3.0` | Xcode version |
 | `resource_class` | string | `m4pro.medium` | macOS resource class |
 | `logs_path` | string | `~/Library/Logs/scan` | Path to build logs |
 | `build_logs_path` | string | `~/Library/Logs/DiagnosticReports/` | Path to build logs |
@@ -751,7 +751,7 @@ exports cobertura from the xcresult bundle and uploads coverage to Qlty Cloud.
 
 | Parameter | Type | Default | Description |
 |-----------|------|---------|-------------|
-| `xcode_version` | string | `26.6` | Xcode version |
+| `xcode_version` | string | `27.3.0` | Xcode version |
 | `resource_class` | string | `m4pro.medium` | macOS resource class |
 | `checkout` | boolean | `true` | Checkout source code |
 | `attach_workspace` | boolean | `true` | Attach to existing workspace |
@@ -779,7 +779,7 @@ Qlty Cloud. Fastlane projects: prefer `run_with_setup` + the `test` job.
 | Parameter | Type | Default | Description |
 |-----------|------|---------|-------------|
 | `scheme` | string | — | Xcode scheme to build and test |
-| `xcode_version` | string | `26.6` | Xcode version |
+| `xcode_version` | string | `27.3.0` | Xcode version |
 | `resource_class` | string | `m4pro.medium` | macOS resource class |
 | `xcodegen` | boolean | `false` | Run XcodeGen before building. Deprecated: prefer `project_generator: xcodegen`, which this is equivalent to |
 | `project_generator` | enum | `none` | Which project generator to run before building: `none`, `xcodegen`, or `tuist`. Prefer this over the deprecated `xcodegen` boolean parameter |
@@ -807,7 +807,7 @@ Qlty Cloud. Fastlane projects: prefer `run_with_setup` + the `test` job.
 jobs:
     - ios/build_and_test_xcode:
         scheme: MyApp
-        xcode_version: "26.6"
+        xcode_version: "27.3.0"
         destination: "platform=iOS Simulator,name=iPhone 17"
         xcodegen: true
         xcode_project: MyApp
@@ -821,7 +821,7 @@ coverage, and optionally uploads to Qlty Cloud.
 
 | Parameter | Type | Default | Description |
 |-----------|------|---------|-------------|
-| `xcode_version` | string | `26.6` | Xcode version |
+| `xcode_version` | string | `27.3.0` | Xcode version |
 | `resource_class` | string | `m4pro.medium` | macOS resource class |
 | `parallelism` | integer | `1` | CircleCI parallelism level |
 | `coverage` | boolean | `true` | Export code coverage |
@@ -840,7 +840,7 @@ coverage, and optionally uploads to Qlty Cloud.
 ```yaml
 jobs:
     - ios/build_and_test_spm:
-        xcode_version: "26.6"
+        xcode_version: "27.3.0"
         qlty: true
 ```
 
@@ -873,7 +873,7 @@ the orb or by the Fastlane/xcodebuild tooling it shells out to:
 version: 2.1
 
 orbs:
-    ios-orb: kevnm67/ios-orb@3.4.0
+    ios-orb: kevnm67/ios-orb@4.0.0
 
 workflows:
     pr:
@@ -883,7 +883,7 @@ workflows:
         jobs:
             - ios-orb/run_with_setup:
                 name: setup
-                xcode_version: 26.6
+                xcode_version: 27.3.0
                 xcode_project: MyApp
                 scripts:
                     - ios-orb/install_tools:
@@ -900,7 +900,7 @@ workflows:
                     - setup
             - ios-orb/test:
                 name: test
-                xcode_version: 26.6
+                xcode_version: 27.3.0
                 xcode_project: MyApp
                 lane: test
                 requires:
@@ -913,7 +913,7 @@ workflows:
 version: 2.1
 
 orbs:
-    ios-orb: kevnm67/ios-orb@3.4.0
+    ios-orb: kevnm67/ios-orb@4.0.0
 
 workflows:
     ci:
@@ -933,7 +933,7 @@ workflows:
 version: 2.1
 
 orbs:
-    ios-orb: kevnm67/ios-orb@3.4.0
+    ios-orb: kevnm67/ios-orb@4.0.0
 
 workflows:
     deploy:
@@ -971,10 +971,10 @@ version: 2.1
 parameters:
     xcode_version:
         type: string
-        default: "26.6"
+        default: "27.3.0"
 
 orbs:
-    ios-orb: kevnm67/ios-orb@3.4.0
+    ios-orb: kevnm67/ios-orb@4.0.0
 
 workflows:
     ci:
@@ -991,7 +991,7 @@ workflows:
 version: 2.1
 
 orbs:
-    ios-orb: kevnm67/ios-orb@3.4.0
+    ios-orb: kevnm67/ios-orb@4.0.0
 
 workflows:
     ci:

@@ -29,6 +29,20 @@ setup() {
     export CLAUDE_PROJECT_DIR="${WORK}"
 }
 
+# Feed the hook a PreToolUse payload for the given Bash command.
+run_hook() {
+    local payload
+    payload="$(jq -n --arg c "$1" '{tool_name: "Bash", tool_input: {command: $c}}')"
+    run bash "${SCRIPT}" <<< "${payload}"
+}
+
+# Put an unverified src/ commit on the branch.
+unverified_change() {
+    echo "params: {}" >> "${WORK}/src/commands/swiftlint.yml"
+    git -C "${WORK}" add -A
+    git -C "${WORK}" commit -q -m "change src"
+}
+
 teardown() {
     rm -rf "${ORIGIN}" "${WORK}"
 }
@@ -37,9 +51,9 @@ teardown() {
     echo "more" >> "${WORK}/README.md"
     git -C "${WORK}" commit -qam "docs only"
 
-    run bash "${SCRIPT}"
+    run_hook "git push -u origin HEAD"
     [ "${status}" -eq 0 ]
-    [[ "${output}" == *'"permissionDecision": "allow"'* ]]
+    [ -z "${output}" ]
 }
 
 @test "denies when src/ changed and no marker exists" {
@@ -47,7 +61,7 @@ teardown() {
     git -C "${WORK}" add -A
     git -C "${WORK}" commit -qam "change src"
 
-    run bash "${SCRIPT}"
+    run_hook "git push -u origin HEAD"
     [ "${status}" -eq 0 ]
     [[ "${output}" == *'"permissionDecision": "deny"'* ]]
     [[ "${output}" == *"no verification marker"* ]]
@@ -60,7 +74,7 @@ teardown() {
     git -C "${WORK}" add -A
     git -C "${WORK}" commit -qam "change src after marker"
 
-    run bash "${SCRIPT}"
+    run_hook "git push -u origin HEAD"
     [ "${status}" -eq 0 ]
     [[ "${output}" == *'"permissionDecision": "deny"'* ]]
     [[ "${output}" == *"newer than the last verified"* ]]
@@ -73,9 +87,9 @@ teardown() {
     sleep 1
     touch "${WORK}/.git/.claude-verified"
 
-    run bash "${SCRIPT}"
+    run_hook "git push -u origin HEAD"
     [ "${status}" -eq 0 ]
-    [[ "${output}" == *'"permissionDecision": "allow"'* ]]
+    [ -z "${output}" ]
 }
 
 @test "allows when tests/ changed and marker is fresh" {
@@ -85,17 +99,17 @@ teardown() {
     sleep 1
     touch "${WORK}/.git/.claude-verified"
 
-    run bash "${SCRIPT}"
+    run_hook "git push -u origin HEAD"
     [ "${status}" -eq 0 ]
-    [[ "${output}" == *'"permissionDecision": "allow"'* ]]
+    [ -z "${output}" ]
 }
 
 @test "allows when there is no origin/main baseline" {
     git -C "${WORK}" remote remove origin
 
-    run bash "${SCRIPT}"
+    run_hook "git push -u origin HEAD"
     [ "${status}" -eq 0 ]
-    [[ "${output}" == *'"permissionDecision": "allow"'* ]]
+    [ -z "${output}" ]
 }
 
 @test "allows when origin exists but origin/main was never fetched" {
@@ -104,7 +118,43 @@ teardown() {
     git -C "${WORK}" remote remove origin
     git -C "${WORK}" remote add origin "${ORIGIN}"
 
-    run bash "${SCRIPT}"
+    run_hook "git push -u origin HEAD"
     [ "${status}" -eq 0 ]
-    [[ "${output}" == *'"permissionDecision": "allow"'* ]]
+    [ -z "${output}" ]
+}
+
+@test "gates every form of git push" {
+    unverified_change
+    local cmd
+    for cmd in "git push" "git -C /tmp/x push origin b" "cd /tmp && git push -f" \
+        "GIT_CONFIG_GLOBAL=/dev/null git -c credential.helper= push" \
+        'bash -c "git push"' $'git \\\n  push' "true; (git push)" "git send-pack origin b"; do
+        run_hook "${cmd}"
+        [[ "${output}" == *'"permissionDecision": "deny"'* ]] || { echo "not gated: ${cmd}"; return 1; }
+    done
+}
+
+@test "does not decide on commands that are not a push" {
+    unverified_change
+    local cmd
+    for cmd in "ls" "git status" "git log --oneline" "echo pushed"; do
+        run_hook "${cmd}"
+        [ "${status}" -eq 0 ]
+        [ -z "${output}" ] || { echo "gated: ${cmd}"; return 1; }
+    done
+}
+
+@test "fails closed when the hook input is unreadable" {
+    unverified_change
+    run bash "${SCRIPT}" <<< "not json"
+    [[ "${output}" == *'"permissionDecision": "deny"'* ]]
+}
+
+@test "denies a push chained with a command that changes commits" {
+    local cmd
+    for cmd in "git commit -am x && git push" $'git rebase main\ngit push' \
+        "git -C /tmp/x cherry-pick abc; git -C /tmp/x push" "git switch other && git push"; do
+        run_hook "${cmd}"
+        [[ "${output}" == *"as its own command"* ]] || { echo "not gated: ${cmd}"; return 1; }
+    done
 }

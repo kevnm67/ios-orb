@@ -7,13 +7,13 @@ description: >
 usage:
     version: 2.1
     orbs:
-        ios-orb: kevnm67/ios-orb@3.4.0
+        ios-orb: kevnm67/ios-orb@4.0.0
     workflows:
         multi-platform:
             jobs:
                 - ios-orb/run_with_setup:
                       name: setup
-                      xcode_version: '26.6'
+                      xcode_version: 27.3.0
                       xcode_project: MyApp
                       scripts:
                           - ios-orb/install_tools:
@@ -21,7 +21,7 @@ usage:
                           - ios-orb/xcodegen
                 - ios-orb/test:
                       name: test-ios
-                      xcode_version: '26.6'
+                      xcode_version: 27.3.0
                       xcode_project: MyApp
                       lane: test_ios
                       result_bundle_path: ios.xcresult
@@ -31,7 +31,7 @@ usage:
                       context: ios_auth  # your context holding QLTY_COVERAGE_TOKEN
                 - ios-orb/test:
                       name: test-macos
-                      xcode_version: '26.6'
+                      xcode_version: 27.3.0
                       xcode_project: MyApp
                       lane: test_macos
                       result_bundle_path: macos.xcresult

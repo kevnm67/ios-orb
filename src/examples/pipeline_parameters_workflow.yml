@@ -8,9 +8,9 @@ usage:
     parameters:
         xcode_version:
             type: string
-            default: '26.6'
+            default: 27.3.0
     orbs:
-        ios-orb: kevnm67/ios-orb@3.4.0
+        ios-orb: kevnm67/ios-orb@4.0.0
     workflows:
         ci:
             jobs:

@@ -34,7 +34,7 @@ parameters:
     xcode_version:
         description: Xcode version.
         type: string
-        default: '26.6'
+        default: 27.3.0
     resource_class:
         description: macOS resource class.
         type: string

@@ -7,13 +7,13 @@ description: >
 usage:
     version: 2.1
     orbs:
-        ios-orb: kevnm67/ios-orb@3.4.0
+        ios-orb: kevnm67/ios-orb@4.0.0
     workflows:
         ci:
             jobs:
                 - ios-orb/build_and_test_xcode:
                       name: build-and-test
-                      xcode_version: '26.6'
+                      xcode_version: 27.3.0
                       scheme: MyApp
                       xcodegen: true
                       xcode_project: MyApp

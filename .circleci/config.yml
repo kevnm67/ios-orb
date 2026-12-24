@@ -13,9 +13,9 @@ filters: &filters
 jobs:
     script-tests:
         docker:
-            - image: cimg/base:current
+            - image: cimg/base:2026.11-24.04
         environment:
-            KCOV_VERSION: v43
+            KCOV_VERSION: v44
         steps:
             - checkout
             - restore_cache:

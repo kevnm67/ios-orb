@@ -9,30 +9,32 @@ setup() {
     export STUB_CALL_LOG="${BATS_TMPDIR}/calls_${BATS_TEST_NUMBER}.log"
     rm -f "${STUB_CALL_LOG}"
     export PATH="${STUBS}:${SYSTEM_PATH}"
+    HOME="$(mktemp -d "${BATS_TMPDIR}/home.XXXXXX")"
+    export HOME
 }
 
-@test "scans github and bitbucket hosts into known_hosts and removes id_rsa" {
-    export HOME="${BATS_TMPDIR}/home_${BATS_TEST_NUMBER}"
+@test "writes pinned github and bitbucket keys and removes id_rsa" {
     mkdir -p "${HOME}/.ssh"
     : > "${HOME}/.ssh/id_rsa"
     run bash "${SCRIPT}"
     [ "${status}" -eq 0 ]
     [ ! -f "${HOME}/.ssh/id_rsa" ]
-    grep -q "^dig @8.8.8.8 github.com +short" "${STUB_CALL_LOG}"
-    grep -q "^dig @8.8.8.8 bitbucket.org +short" "${STUB_CALL_LOG}"
-    grep -q "^ssh-keyscan github.com,140.82.112.3" "${STUB_CALL_LOG}"
-    grep -q "^ssh-keyscan bitbucket.org,140.82.112.3" "${STUB_CALL_LOG}"
-    grep -q "^ssh-keyscan 140.82.112.3" "${STUB_CALL_LOG}"
+    grep -q "^github.com ssh-ed25519 " "${HOME}/.ssh/known_hosts"
+    grep -q "^bitbucket.org ssh-ed25519 " "${HOME}/.ssh/known_hosts"
+    [ "$(grep -c . "${HOME}/.ssh/known_hosts")" -eq 6 ]
 }
 
-@test "succeeds even when id_rsa is absent and keyscan fails" {
-    export HOME="${BATS_TMPDIR}/home_${BATS_TEST_NUMBER}"
-    mkdir -p "${HOME}/.ssh"
-    TMPBIN="${BATS_TMPDIR}/bin_${BATS_TEST_NUMBER}"
-    mkdir -p "${TMPBIN}"
-    printf '#!/usr/bin/env bash\nexit 1\n' > "${TMPBIN}/ssh-keyscan"
-    chmod +x "${TMPBIN}/ssh-keyscan"
-    export PATH="${TMPBIN}:${STUBS}:${SYSTEM_PATH}"
+@test "never scans hosts over the network" {
     run bash "${SCRIPT}"
     [ "${status}" -eq 0 ]
+    [ ! -s "${STUB_CALL_LOG}" ]
+}
+
+@test "is idempotent and keeps existing entries" {
+    mkdir -p "${HOME}/.ssh"
+    echo "example.com ssh-ed25519 AAAA" > "${HOME}/.ssh/known_hosts"
+    bash "${SCRIPT}"
+    run bash "${SCRIPT}"
+    [ "${status}" -eq 0 ]
+    [ "$(grep -c . "${HOME}/.ssh/known_hosts")" -eq 7 ]
 }
