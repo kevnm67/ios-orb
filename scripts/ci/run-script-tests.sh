@@ -1,17 +1,17 @@
 #!/usr/bin/env bash
-# Run bats tests for orb scripts with kcov coverage.
+# Run all bats tests (orb scripts, CI scripts, hooks) with kcov coverage.
 # Designed for Linux CI (kcov + bats-core available via apt / package manager).
-# Locally: just run `bats tests/scripts` — kcov is not required on macOS.
+# Locally: just run `bats tests/scripts tests/ci tests/hooks` — kcov is not required on macOS.
 #
 # Usage: ./scripts/ci/run-script-tests.sh
 # Output: coverage/cobertura.xml  (merged cobertura from all bats files)
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-COVERAGE_DIR="${REPO_ROOT}/coverage"
+COVERAGE_DIR="${COVERAGE_DIR:-${REPO_ROOT}/coverage}"
 KCOV_OUT="${COVERAGE_DIR}/kcov"
-TESTS_DIR="${REPO_ROOT}/tests/scripts"
-SRC_DIR="${REPO_ROOT}/src/scripts"
+TESTS_ROOT="${REPO_ROOT}/tests"
+SOURCE_DIRS="${REPO_ROOT}/src/scripts,${REPO_ROOT}/scripts/ci,${REPO_ROOT}/.claude/hooks"
 
 mkdir -p "${COVERAGE_DIR}" "${KCOV_OUT}"
 
@@ -26,19 +26,19 @@ if ! command -v bats &>/dev/null; then
 fi
 
 echo "-> Running bats tests with kcov instrumentation..."
-echo "   Source dir: ${SRC_DIR}"
-echo "   Tests dir:  ${TESTS_DIR}"
+echo "   Source dirs: ${SOURCE_DIRS}"
+echo "   Tests dir:   ${TESTS_ROOT}"
 echo "   Output dir: ${KCOV_OUT}"
 
 # Run kcov per bats file for finer-grained per-file coverage reports
 MERGE_DIRS=()
-for bats_file in "${TESTS_DIR}"/*.bats; do
-    base="$(basename "${bats_file}" .bats)"
+for bats_file in "${TESTS_ROOT}"/{scripts,ci,hooks}/*.bats; do
+    base="$(basename "$(dirname "${bats_file}")")-$(basename "${bats_file}" .bats)"
     out_dir="${KCOV_OUT}/${base}"
     mkdir -p "${out_dir}"
     echo "   -> kcov ${base}..."
     kcov \
-        --include-path="${SRC_DIR}" \
+        --include-path="${SOURCE_DIRS}" \
         --exclude-pattern=".bats" \
         "${out_dir}" \
         bats "${bats_file}"
