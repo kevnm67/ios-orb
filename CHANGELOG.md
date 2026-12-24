@@ -7,7 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-Ships as **4.0.0**: the default Xcode moves to a new major.
+## [4.0.0] - 2026-12-24
+
+A major release: the default Xcode moves to a new major.
 
 ### Breaking
 
@@ -45,6 +47,12 @@ Ships as **4.0.0**: the default Xcode moves to a new major.
     and fails with exit 124 and an explicit "exceeded its Ns timeout"
     message, independent of `no_output_timeout`. [#136]
 - `spm_package_path_workflow` usage example.
+
+## [3.4.1] - 2026-10-18
+
+### Fixed
+
+- `install_tools` tolerates brew dependency post-install warnings. [#139]
 
 ## [3.4.0] - 2026-08-23
 
@@ -245,7 +253,9 @@ Ships as **4.0.0**: the default Xcode moves to a new major.
 - `build_and_test_xcode` and `build_and_test_spm` flagship jobs, providing
     complete single-job CI for most Xcode and SPM projects respectively.
 
-[unreleased]: https://github.com/kevnm67/ios-orb/compare/v3.4.0...HEAD
+[unreleased]: https://github.com/kevnm67/ios-orb/compare/v4.0.0...HEAD
+[4.0.0]: https://github.com/kevnm67/ios-orb/compare/v3.4.1...v4.0.0
+[3.4.1]: https://github.com/kevnm67/ios-orb/compare/v3.4.0...v3.4.1
 [3.4.0]: https://github.com/kevnm67/ios-orb/compare/v3.3.0...v3.4.0
 [3.3.0]: https://github.com/kevnm67/ios-orb/compare/v3.2.0...v3.3.0
 [3.2.0]: https://github.com/kevnm67/ios-orb/compare/v3.1.1...v3.2.0
