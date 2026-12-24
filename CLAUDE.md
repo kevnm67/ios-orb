@@ -100,5 +100,5 @@ Merge to `main` with conventional commits, then push a semver tag (`vX.Y.Z`). CI
         blocks) when `src/commands|jobs|executors` changed without a matching
         `README.md` / `src/README.md` edit.
     - Tested in `tests/hooks/*.bats` (`bats tests/hooks` / `make hooks-test`);
-        CI runs them as the `hook-tests` step in the `script-tests` job
-        alongside `tests/ci/*.bats`.
+        CI runs them under kcov in the `script-tests` job alongside
+        `tests/scripts` and `tests/ci`.

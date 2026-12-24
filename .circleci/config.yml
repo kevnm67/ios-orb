@@ -31,9 +31,8 @@ jobs:
             - run:
                   name: Run bats + kcov coverage
                   command: ./scripts/ci/run-script-tests.sh
-            - run:
-                  name: Run hook and CI script tests
-                  command: bats tests/hooks tests/ci
+            - store_artifacts:
+                  path: coverage/cobertura.xml
             - qlty/coverage_publish:
                   files: coverage/cobertura.xml
                   format: cobertura
