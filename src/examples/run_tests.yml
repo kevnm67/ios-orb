@@ -10,6 +10,6 @@ usage:
             jobs:
                 - ios-orb/run_with_setup:
                       name: test
-                      xcode_version: '27.3.0'
+                      xcode_version: 27.3.0
                       scripts:
                           - run: bundle exec fastlane test
