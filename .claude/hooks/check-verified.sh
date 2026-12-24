@@ -22,15 +22,27 @@ if [[ ! -t 0 ]]; then
 fi
 COMMAND="$(jq -r '.tool_input.command // empty' <<<"${INPUT_JSON}" 2>/dev/null || true)"
 
+# One line, without quotes, backslashes or line continuations.
+normalize() {
+    local cmd="$1"
+    cmd="${cmd//$'\\\n'/}"
+    cmd="${cmd//$'\n'/ ; }"
+    cmd="${cmd//[\'\"\\]/}"
+    printf '%s' "${cmd}"
+}
+
 # True for `git ... push` in any position: global options, env prefixes,
 # chains, subshells, `bash -c "..."`, and line continuations.
 is_push() {
-    local cmd="$1"
-    cmd="${cmd//$'\\\n'/}"
-    cmd="${cmd//$'\n'/ }"
-    cmd="${cmd//[\'\"\\]/}"
     local re='(^|[^[:alnum:]_])git([^[:alnum:]_].*)?[^[:alnum:]_](push|send-pack)([^[:alnum:]_]|$)'
-    [[ "${cmd}" =~ ${re} ]]
+    [[ "$(normalize "$1")" =~ ${re} ]]
+}
+
+# True when the command also creates or moves commits. The hook runs before
+# the command, so it could not judge what such a push would send.
+moves_head() {
+    local re='(^|[^[:alnum:]_])git[[:space:]]([^;&|]*[[:space:]])?(commit|merge|rebase|cherry-pick|revert|am|pull|reset|switch|checkout)([^[:alnum:]_.-]|$)'
+    [[ "$(normalize "$1")" =~ ${re} ]]
 }
 
 pass() {
@@ -64,6 +76,10 @@ BASE_REF="origin/main"
 if ! git rev-parse --verify --quiet "${BASE_REF}" &>/dev/null; then
     # No remote baseline to diff against — nothing to gate on.
     pass
+fi
+
+if [[ -n "${COMMAND}" ]] && moves_head "${COMMAND}"; then
+    deny "Run git push as its own command: this one also changes commits or branches, which the gate cannot check in advance. For a commit message that mentions push, use git commit -F <file>."
 fi
 
 CHANGED_FILES="$(git diff --name-only "${BASE_REF}"...HEAD -- src tests 2>/dev/null || true)"

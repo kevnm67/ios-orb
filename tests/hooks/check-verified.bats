@@ -149,3 +149,12 @@ teardown() {
     run bash "${SCRIPT}" <<< "not json"
     [[ "${output}" == *'"permissionDecision": "deny"'* ]]
 }
+
+@test "denies a push chained with a command that changes commits" {
+    local cmd
+    for cmd in "git commit -am x && git push" $'git rebase main\ngit push' \
+        "git -C /tmp/x cherry-pick abc; git -C /tmp/x push" "git switch other && git push"; do
+        run_hook "${cmd}"
+        [[ "${output}" == *"as its own command"* ]] || { echo "not gated: ${cmd}"; return 1; }
+    done
+}

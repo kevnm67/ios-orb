@@ -84,9 +84,10 @@ Merge to `main` with conventional commits, then push a semver tag (`vX.Y.Z`). CI
     `.claude/hooks/`, `scripts/ci/`), `orb-docs-syncer` (README/CHANGELOG/wiki
     lockstep).
 - **Hooks** (`.claude/settings.json` → `.claude/hooks/*.sh`):
-    - `PreToolUse` on `Bash(git push*)` → `check-verified.sh` denies the push
-        if `src/`/`tests/` have commits (vs `origin/main`) newer than the last
-        successful `cd src && ./pack.sh` run.
+    - `PreToolUse` on `Bash` → `check-verified.sh` reads the command and, for
+        any `git push`, denies it if `src/`/`tests/` have commits (vs
+        `origin/main`) newer than the last successful `cd src && ./pack.sh`
+        run, or if the same command also changes commits or branches.
     - `PreToolUse` on `Edit|Write` → `block-packed-files.sh` denies edits to
         the generated `src/ios.yml` / `orb.yml` — edit unpacked `src/` instead.
     - `PostToolUse` on `Edit|Write` → `pack-validate.sh` re-runs
