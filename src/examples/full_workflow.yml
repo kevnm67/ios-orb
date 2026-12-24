@@ -6,7 +6,7 @@ description: >
 usage:
     version: 2.1
     orbs:
-        ios-orb: kevnm67/ios-orb@3.4.0
+        ios-orb: kevnm67/ios-orb@4.0.0
     workflows:
         pr:
             when:
@@ -15,7 +15,7 @@ usage:
             jobs:
                 - ios-orb/run_with_setup:
                       name: setup
-                      xcode_version: '26.6'
+                      xcode_version: '27.3.0'
                       xcode_project: MyApp
                       scripts:
                           - ios-orb/install_tools:
@@ -32,7 +32,7 @@ usage:
                           - setup
                 - ios-orb/test:
                       name: test
-                      xcode_version: '26.6'
+                      xcode_version: '27.3.0'
                       xcode_project: MyApp
                       lane: test
                       requires:
@@ -43,7 +43,7 @@ usage:
             jobs:
                 - ios-orb/run_with_setup:
                       name: setup
-                      xcode_version: '26.6'
+                      xcode_version: '27.3.0'
                       xcode_project: MyApp
                       scripts:
                           - ios-orb/install_tools:
@@ -51,7 +51,7 @@ usage:
                           - ios-orb/xcodegen
                 - ios-orb/test:
                       name: test
-                      xcode_version: '26.6'
+                      xcode_version: '27.3.0'
                       xcode_project: MyApp
                       lane: test
                       requires:

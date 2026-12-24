@@ -7,6 +7,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+Ships as **4.0.0**: the default Xcode moves to a new major.
+
+### Breaking
+
+- Default `xcode_version` is `27.3.0` (was `26.6`) on the executor and every
+    job: Xcode 27.3 (27C47), Swift 6.4, iOS 27.3 simulators (verified
+    2026-12-23 from CircleCI image manifest v20305). To stay on Xcode 26,
+    pass `xcode_version: "26.6"`.
+
+### Security
+
+- `setup` writes pinned GitHub and Bitbucket SSH host keys instead of
+    trusting `ssh-keyscan` output.
+- `addressable` 2.10.0 (14 Dependabot alerts) and refreshed gem lockfiles.
+- CodeQL `py/bad-tag-filter` fixed in the diagram check.
+- `claude-code-action` pinned to v1.0.298; the write-capable workflow runs only
+    for owners, members and collaborators who mention `@claude`.
+- kcov v44 tarball is checksum-verified; the CI image is pinned; Renovate waits
+    3 days before adopting a release.
+
 ### Added
 
 - `xcargs` parameter on `build_xcode`, `test_xcode` and the

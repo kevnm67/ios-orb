@@ -5,7 +5,7 @@ description: >
     commands, and executors for building, testing, linting, and deploying
     Swift projects on Apple Silicon runners, covering SPM packages,
     XcodeGen-based apps, and standard Xcode projects. Includes Apple Silicon
-    executors (m4pro, Xcode 26.6 / Swift 6.3 default), single-job
+    executors (m4pro, Xcode 27.3 / Swift 6.4 default), single-job
     build_and_test_xcode / build_and_test_spm pipelines, XcodeGen
     integration, SwiftLint, Fastlane Match signing, SPM caching, xcbeautify
     JUnit reports, Qlty Cloud coverage upload (successor to the EOL Code

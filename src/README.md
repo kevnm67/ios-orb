@@ -18,6 +18,7 @@ A CircleCI orb for iOS and macOS CI/CD. Provides reusable jobs, commands, and ex
 - [Commands Reference](#commands-reference)
     - [Command Parameter Reference](#command-parameter-reference)
 - [Examples](#examples)
+- [Migrating from v3 to v4](#migrating-from-v3-to-v4)
 - [Migration from v1](#migration-from-v1)
 - [Migration from v2 to v3](#migration-from-v2-to-v3)
 - [What's new in v3.1](#whats-new-in-v31)
@@ -30,12 +31,12 @@ A CircleCI orb for iOS and macOS CI/CD. Provides reusable jobs, commands, and ex
 ```yaml
 version: 2.1
 orbs:
-    ios: kevnm67/ios-orb@3.4.0
+    ios: kevnm67/ios-orb@4.0.0
 workflows:
     ci:
         jobs:
             - ios/build_and_test_spm:
-                xcode_version: "26.6"
+                xcode_version: "27.3.0"
                 qlty: true
 ```
 
@@ -44,12 +45,12 @@ workflows:
 ```yaml
 version: 2.1
 orbs:
-    ios: kevnm67/ios-orb@3.4.0
+    ios: kevnm67/ios-orb@4.0.0
 workflows:
     ci:
         jobs:
             - ios/run_with_setup:
-                xcode_version: "26.6"
+                xcode_version: "27.3.0"
                 scripts:
                     - ios/install_tools:
                         tools: xcodegen swiftlint
@@ -67,7 +68,7 @@ Apple Silicon macOS executor with Xcode pre-installed.
 
 | Parameter | Type | Default | Description |
 |-----------|------|---------|-------------|
-| `xcode_version` | string | `26.6` | Xcode image tag (Xcode 26.6 / Swift 6.3 / iOS 26.5 simulators). See [supported versions](https://circleci.com/docs/guides/execution-managed/using-macos/#supported-xcode-versions-silicon). |
+| `xcode_version` | string | `27.3.0` | Xcode image tag (Xcode 27.3 / Swift 6.4 / iOS 27.3 simulators). See [supported versions](https://circleci.com/docs/guides/execution-managed/using-macos/#supported-xcode-versions-silicon). |
 | `resource_class` | string | `m4pro.medium` | macOS resource class. |
 
 ---
@@ -80,7 +81,7 @@ General-purpose job: checkout, attach workspace, run custom scripts, save artifa
 
 | Parameter | Type | Default | Description |
 |-----------|------|---------|-------------|
-| `xcode_version` | string | `26.6` | Xcode version |
+| `xcode_version` | string | `27.3.0` | Xcode version |
 | `resource_class` | string | `m4pro.medium` | macOS resource class |
 | `checkout` | boolean | `true` | Checkout source code |
 | `attach_workspace` | boolean | `true` | Attach to existing workspace |
@@ -100,7 +101,7 @@ Run tests via a fastlane lane and upload coverage to Qlty Cloud.
 
 | Parameter | Type | Default | Description |
 |-----------|------|---------|-------------|
-| `xcode_version` | string | `26.6` | Xcode version |
+| `xcode_version` | string | `27.3.0` | Xcode version |
 | `resource_class` | string | `m4pro.medium` | macOS resource class |
 | `checkout` | boolean | `true` | Checkout source code |
 | `attach_workspace` | boolean | `true` | Attach to existing workspace |
@@ -130,7 +131,7 @@ tests, exports coverage, and uploads to Qlty Cloud.
 | Parameter | Type | Default | Description |
 |-----------|------|---------|-------------|
 | `scheme` | string | — | Xcode scheme to build and test |
-| `xcode_version` | string | `26.6` | Xcode version |
+| `xcode_version` | string | `27.3.0` | Xcode version |
 | `resource_class` | string | `m4pro.medium` | macOS resource class |
 | `xcodegen` | boolean | `false` | Run XcodeGen before building. Deprecated: prefer `project_generator: xcodegen` |
 | `project_generator` | enum | `none` | Which project generator to run before building: `none`, `xcodegen`, or `tuist` |
@@ -162,7 +163,7 @@ coverage, and optionally uploads to Qlty Cloud.
 
 | Parameter | Type | Default | Description |
 |-----------|------|---------|-------------|
-| `xcode_version` | string | `26.6` | Xcode version |
+| `xcode_version` | string | `27.3.0` | Xcode version |
 | `resource_class` | string | `m4pro.medium` | macOS resource class |
 | `parallelism` | integer | `1` | CircleCI parallelism level |
 | `coverage` | boolean | `true` | Export code coverage |
@@ -264,7 +265,7 @@ Full type/default/description detail for the "Key Parameters" named above.
 | `resolve_test_splits` | `test_targets_dir` | string | `Tests` | (spm) Directory whose immediate subdirectories are treated as test target names |
 | `resolve_test_splits` | `test_classes_dir` | string | `.` | (xcode) Directory searched recursively for `*Tests.swift` files |
 | `resolve_test_splits` | `split_by` | string | `name` | Value passed to `circleci tests split --split-by` |
-| `assert_xcode_channel` | `xcode_version` | string | — | Xcode version to validate (e.g. `26.6`) |
+| `assert_xcode_channel` | `xcode_version` | string | — | Xcode version to validate (e.g. `27.3.0`) |
 | `assert_xcode_channel` | `allow_beta` | boolean | `false` | Whether to allow a beta/build-string Xcode version instead of failing |
 | `install_tools` | `tools` | string | `xcodegen swiftlint` | Space-separated list of Homebrew formulas to install |
 | `match_signing` | `type` | string | `appstore` | Comma-separated match types: development, adhoc, appstore, enterprise |
@@ -331,6 +332,19 @@ into `test_with_qlty`. The raw `xcodebuild` commands (`build_xcode`,
 `test_xcode`, `build_and_test_xcode`) exist for projects without a Fastfile.
 
 ---
+
+## Migrating from v3 to v4
+
+The default `xcode_version` is now `27.3.0` (Xcode 27.3, Swift 6.4, iOS 27.3
+simulators). To stay on Xcode 26, set it explicitly on each job or executor:
+
+```yaml
+- ios-orb/test:
+    xcode_version: "26.6"
+```
+
+No parameter, command or job was renamed or removed. `setup.ruby_version` stays
+`3.3`.
 
 ## Migration from v1
 
